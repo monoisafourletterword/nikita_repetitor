@@ -1,409 +1,378 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Аналитический отчёт ученика</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --primary: #4361ee;
-            --secondary: #3f37c9;
-            --success: #4cc9f0;
-            --danger: #f72585;
-            --warning: #f8961e;
-            --light: #f8f9fa;
-            --dark: #212529;
-            --gray: #6c757d;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аналитический отчёт ученика</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #3cb371;     /* насыщенно-зелёный */
+      --secondary: #2e8b57;   /* тёмно-зелёный */
+      --accent: #6ee7b7;      /* мятный акцент */
+      --bg: #ffffff;
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --text: #1a1a1a;
+      --muted: #666;
+      --border: #e6e6e6;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+    }
 
-        body {
-            background-color: #f5f7fb;
-            color: var(--dark);
-            line-height: 1.6;
-        }
+    /* Белая тема с мягким зелёным градиентом и зернистостью */
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 80% 20%, rgba(110, 231, 183, 0.25), transparent 70%),
+                  radial-gradient(circle at 10% 80%, rgba(60, 179, 113, 0.15), transparent 70%);
+      z-index: 0;
+    }
 
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 30px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        }
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-        .student-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 100px;
+      position: relative;
+      z-index: 2;
+    }
 
-        .student-name {
-            font-size: 2rem;
-            font-weight: 700;
-        }
+    .header {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 40px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
 
-        .exam-info {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 10px 20px;
-            border-radius: 50px;
-            font-weight: 500;
-        }
+    .student-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            margin-bottom: 30px;
-        }
+    .student-name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
 
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
+    .exam-info {
+      background: var(--primary);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 500;
+      box-shadow: 0 3px 6px rgba(60, 179, 113, 0.3);
+    }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        }
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+    }
 
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #eaeaea;
-        }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
 
-        .card-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--primary);
-        }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
 
-        .progress-ring {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            margin: 0 auto;
-        }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
 
-        .progress-value {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
 
-        .progress-label {
-            text-align: center;
-            margin-top: 15px;
-            font-weight: 500;
-            color: var(--gray);
-        }
+    .progress-ring {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+    }
 
-        .topics-list {
-            list-style: none;
-        }
+    .progress-value {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
 
-        .topic-item {
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            background: var(--light);
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .progress-label {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 500;
+      color: var(--muted);
+    }
 
-        .topic-name {
-            flex-grow: 1;
-        }
+    .topics-list {
+      list-style: none;
+    }
 
-        .topic-progress {
-            width: 80px;
-            height: 8px;
-            background: #e0e0e0;
-            border-radius: 4px;
-            overflow: hidden;
-        }
+    .topic-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 4px solid transparent;
+    }
 
-        .topic-progress-bar {
-            height: 100%;
-            border-radius: 4px;
-        }
+    .topic-name {
+      flex-grow: 1;
+    }
 
-        .weakness .topic-progress-bar {
-            background: var(--danger);
-        }
+    .topic-progress {
+      width: 80px;
+      height: 8px;
+      background: #e5e5e5;
+      border-radius: 4px;
+      overflow: hidden;
+    }
 
-        .strength .topic-progress-bar {
-            background: var(--success);
-        }
+    .topic-progress-bar {
+      height: 100%;
+      border-radius: 4px;
+    }
 
-        .weakness .topic-item {
-            border-left: 4px solid var(--danger);
-        }
+    .weakness .topic-progress-bar { background: var(--danger); }
+    .strength .topic-progress-bar { background: var(--success); }
+    .weakness .topic-item { border-left-color: var(--danger); }
+    .strength .topic-item { border-left-color: var(--success); }
 
-        .strength .topic-item {
-            border-left: 4px solid var(--success);
-        }
+    .subject-section {
+      margin-bottom: 20px;
+    }
 
-        .subject-section {
-            margin-bottom: 25px;
-        }
+    .subject-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 10px;
+    }
 
-        .subject-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: var(--secondary);
-            padding-bottom: 8px;
-            border-bottom: 1px solid #eaeaea;
-        }
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 30px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      position: relative;
+    }
 
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding: 20px;
-            color: var(--gray);
-            font-size: 0.9rem;
-        }
+    .logo-space {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
 
-        @media (max-width: 768px) {
-            .student-info {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .exam-info {
-                margin-top: 15px;
-            }
-            
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    .logo-space img {
+      height: 100px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .student-info { flex-direction: column; align-items: flex-start; }
+      .exam-info { margin-top: 15px; }
+    }
+  </style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="header">
-            <div class="student-info">
-                <div>
-                    <h1 class="student-name" id="studentName">Иванов Алексей</h1>
-                    <p>9 класс</p>
-                </div>
-                <div class="exam-info">
-                    <span id="examType">ОГЭ по математике</span>
-                </div>
-            </div>
+  <div class="container">
+    <div class="header">
+      <div class="student-info">
+        <div>
+          <h1 class="student-name" id="studentName">Иванов Алексей</h1>
+          <p>9 класс</p>
         </div>
-
-        <div class="dashboard">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Готовность к экзамену</h2>
-                    <i class="fas fa-chart-pie fa-lg" style="color: var(--primary);"></i>
-                </div>
-                <div class="progress-ring">
-                    <canvas id="readinessChart" width="180" height="180"></canvas>
-                    <div class="progress-value" id="readinessValue">78%</div>
-                </div>
-                <p class="progress-label">На основе выполненных заданий</p>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Проблемные места</h2>
-                    <i class="fas fa-exclamation-triangle fa-lg" style="color: var(--danger);"></i>
-                </div>
-                
-                <div class="subject-section">
-                    <h3 class="subject-title">Алгебра</h3>
-                    <ul class="topics-list" id="algebraWeaknesses">
-                        <!-- Заполнится через JavaScript -->
-                    </ul>
-                </div>
-                
-                <div class="subject-section">
-                    <h3 class="subject-title">Геометрия</h3>
-                    <ul class="topics-list" id="geometryWeaknesses">
-                        <!-- Заполнится через JavaScript -->
-                    </ul>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Сильные стороны</h2>
-                    <i class="fas fa-star fa-lg" style="color: var(--success);"></i>
-                </div>
-                
-                <div class="subject-section">
-                    <h3 class="subject-title">Алгебра</h3>
-                    <ul class="topics-list" id="algebraStrengths">
-                        <!-- Заполнится через JavaScript -->
-                    </ul>
-                </div>
-                
-                <div class="subject-section">
-                    <h3 class="subject-title">Геометрия</h3>
-                    <ul class="topics-list" id="geometryStrengths">
-                        <!-- Заполнится через JavaScript -->
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>Аналитический отчёт сгенерирован автоматически. Данные обновляются после каждого занятия.</p>
-            <p>Репетитор: Молчанов Никита Юрьевич | Дата отчёта: <span id="reportDate"></span></p>
-        </div>
+        <div class="exam-info" id="examType">ОГЭ по математике</div>
+      </div>
     </div>
 
-    <script>
-        // Данные для демонстрации (в реальном приложении будут загружаться с сервера)
-        const studentData = {
-            name: "Иванов Алексей",
-            class: "9 класс",
-            examType: "ОГЭ по математике",
-            readiness: 78,
-            weaknesses: {
-                algebra: [
-                    { name: "Уравнения, системы уравнений", progress: 40 },
-                    { name: "Неравенства, системы неравенств", progress: 35 },
-                    { name: "Задачи на прогрессии", progress: 45 }
-                ],
-                geometry: [
-                    { name: "Геометрические задачи на доказательство", progress: 30 },
-                    { name: "Окружность, круг и их элементы", progress: 50 }
-                ]
-            },
-            strengths: {
-                algebra: [
-                    { name: "Простейшие текстовые задачи", progress: 95 },
-                    { name: "Числа и вычисления", progress: 90 },
-                    { name: "Статистика, вероятности", progress: 85 }
-                ],
-                geometry: [
-                    { name: "Прикладная геометрия: площадь", progress: 88 },
-                    { name: "Треугольники, четырёхугольники", progress: 82 }
-                ]
-            }
-        };
+    <div class="dashboard">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Готовность к экзамену</h2>
+          <i class="fas fa-chart-pie fa-lg" style="color: var(--primary);"></i>
+        </div>
+        <div class="progress-ring">
+          <canvas id="readinessChart" width="180" height="180"></canvas>
+          <div class="progress-value" id="readinessValue">78%</div>
+        </div>
+        <p class="progress-label">На основе выполненных заданий</p>
+      </div>
 
-        // Инициализация страницы
-        document.addEventListener('DOMContentLoaded', function() {
-            // Установка текущей даты
-            document.getElementById('reportDate').textContent = new Date().toLocaleDateString('ru-RU');
-            
-            // Заполнение данных ученика
-            document.getElementById('studentName').textContent = studentData.name;
-            document.getElementById('examType').textContent = studentData.examType;
-            document.getElementById('readinessValue').textContent = studentData.readiness + '%';
-            
-            // Инициализация круговой диаграммы
-            initReadinessChart();
-            
-            // Заполнение списков проблемных мест и сильных сторон
-            populateTopicLists('algebraWeaknesses', studentData.weaknesses.algebra, 'weakness');
-            populateTopicLists('geometryWeaknesses', studentData.weaknesses.geometry, 'weakness');
-            populateTopicLists('algebraStrengths', studentData.strengths.algebra, 'strength');
-            populateTopicLists('geometryStrengths', studentData.strengths.geometry, 'strength');
-        });
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Проблемные места</h2>
+          <i class="fas fa-exclamation-triangle fa-lg" style="color: var(--danger);"></i>
+        </div>
+        <div class="subject-section">
+          <h3 class="subject-title">Алгебра</h3>
+          <ul class="topics-list" id="algebraWeaknesses"></ul>
+        </div>
+        <div class="subject-section">
+          <h3 class="subject-title">Геометрия</h3>
+          <ul class="topics-list" id="geometryWeaknesses"></ul>
+        </div>
+      </div>
 
-        // Инициализация круговой диаграммы готовности
-        function initReadinessChart() {
-            const ctx = document.getElementById('readinessChart').getContext('2d');
-            const readiness = studentData.readiness;
-            
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    datasets: [{
-                        data: [readiness, 100 - readiness],
-                        backgroundColor: [
-                            getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
-                            '#e0e0e0'
-                        ],
-                        borderWidth: 0,
-                        borderRadius: 10
-                    }]
-                },
-                options: {
-                    cutout: '70%',
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            enabled: false
-                        }
-                    }
-                }
-            });
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Сильные стороны</h2>
+          <i class="fas fa-star fa-lg" style="color: var(--success);"></i>
+        </div>
+        <div class="subject-section">
+          <h3 class="subject-title">Алгебра</h3>
+          <ul class="topics-list" id="algebraStrengths"></ul>
+        </div>
+        <div class="subject-section">
+          <h3 class="subject-title">Геометрия</h3>
+          <ul class="topics-list" id="geometryStrengths"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Аналитический отчёт сгенерирован автоматически. Данные обновляются после каждого занятия.</p>
+      <p>Репетитор: Молчанов Никита Юрьевич | Дата отчёта: <b><span id="reportDate"></span></b></p>
+      <div class="logo-space">
+        <img src="images/repetitor_logo.svg" alt="Логотип">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const studentData = {
+      name: "Иванов Алексей",
+      examType: "ОГЭ по математике",
+      readiness: 78,
+      weaknesses: {
+        algebra: [
+          { name: "Уравнения и системы", progress: 40 },
+          { name: "Неравенства", progress: 35 }
+        ],
+        geometry: [
+          { name: "Окружность", progress: 50 }
+        ]
+      },
+      strengths: {
+        algebra: [
+          { name: "Простые задачи", progress: 95 }
+        ],
+        geometry: [
+          { name: "Площадь", progress: 88 }
+        ]
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('studentName').textContent = studentData.name;
+      document.getElementById('examType').textContent = studentData.examType;
+      document.getElementById('readinessValue').textContent = studentData.readiness + '%';
+      document.getElementById('reportDate').textContent = new Date().toLocaleDateString('ru-RU');
+
+      initChart();
+      populate('algebraWeaknesses', studentData.weaknesses.algebra, 'weakness');
+      populate('geometryWeaknesses', studentData.weaknesses.geometry, 'weakness');
+      populate('algebraStrengths', studentData.strengths.algebra, 'strength');
+      populate('geometryStrengths', studentData.strengths.geometry, 'strength');
+    });
+
+    function initChart() {
+      const ctx = document.getElementById('readinessChart').getContext('2d');
+      const readiness = studentData.readiness;
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: [readiness, 100 - readiness],
+            backgroundColor: [getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(), '#e0e0e0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '70%',
+          plugins: { legend: { display: false }, tooltip: { enabled: false } }
         }
+      });
+    }
 
-        // Заполнение списков тем
-        function populateTopicLists(containerId, topics, type) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = '';
-            
-            topics.forEach(topic => {
-                const li = document.createElement('li');
-                li.className = `topic-item ${type}`;
-                
-                li.innerHTML = `
-                    <span class="topic-name">${topic.name}</span>
-                    <div class="topic-progress">
-                        <div class="topic-progress-bar" style="width: ${topic.progress}%"></div>
-                    </div>
-                `;
-                
-                container.appendChild(li);
-            });
-        }
-
-        // В реальном приложении здесь будет AJAX-запрос к серверу
-        function loadStudentData(studentId) {
-            // Пример загрузки данных с сервера
-            /*
-            fetch(`/api/student-progress/${studentId}`)
-                .then(response => response.json())
-                .then(data => {
-                    // Обновление данных на странице
-                    updateDashboard(data);
-                })
-                .catch(error => {
-                    console.error('Ошибка загрузки данных:', error);
-                });
-            */
-        }
-    </script>
+    function populate(id, topics, type) {
+      const container = document.getElementById(id);
+      container.innerHTML = '';
+      topics.forEach(t => {
+        const li = document.createElement('li');
+        li.className = `topic-item ${type}`;
+        li.innerHTML = `<span class="topic-name">${t.name}</span>
+          <div class="topic-progress">
+            <div class="topic-progress-bar" style="width:${t.progress}%"></div>
+          </div>`;
+        container.appendChild(li);
+      });
+    }
+  </script>
 </body>
 </html>
